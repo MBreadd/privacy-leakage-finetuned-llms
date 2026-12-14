@@ -3,198 +3,501 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Estudio empírico sobre cómo el fine-tuning afecta indicadores de privacidad en DistilGPT2 y GPT-2." />
+    <meta name="description" content="Recorrido interactivo por un estudio empírico sobre privacidad y fine-tuning en modelos de lenguaje." />
     <meta name="theme-color" content="#102a43" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_PE" />
-    <meta property="og:title" content="Privacy Leakage in Fine-Tuned Language Models" />
-    <meta property="og:description" content="Una explicación visual del experimento, su metodología y sus principales hallazgos." />
+    <meta property="og:title" content="An Empirical Study of Privacy Leakage in Fine-Tuned Large Language Models" />
+    <meta property="og:description" content="Problemática, método, resultados y conclusiones de una investigación reproducible sobre privacidad en modelos ajustados." />
     <meta name="twitter:card" content="summary" />
-    <title>Privacy Leakage · Estudio de fine-tuning</title>
+    <title>Privacy Leakage · Recorrido de investigación</title>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./styles.css" />
     <script src="./script.js" defer></script>
   </head>
   <body>
-    <a class="skip-link" href="#contenido">Saltar al contenido</a>
-    <header class="site-header" data-header>
-      <nav class="nav container" aria-label="Navegación principal">
-        <a class="brand" href="#inicio" aria-label="Ir al inicio">
+    <a class="skip-link" href="#stage">Saltar al contenido</a>
+
+    <div class="research-app" data-app>
+      <header class="app-header">
+        <a class="brand" href="#inicio" data-go-to="0" aria-label="Volver al inicio">
           <span class="brand-mark" aria-hidden="true">PL</span>
-          <span class="brand-copy"><strong>Privacy Leakage</strong><small>Fine-tuned language models</small></span>
+          <span class="brand-copy"><strong>Privacy Leakage</strong><small>Recorrido de investigación</small></span>
         </a>
-        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Abrir menú" data-nav-toggle>
-          <span></span><span></span><span></span>
-        </button>
-        <div class="nav-links" id="nav-links" data-nav-links>
-          <a href="#investigacion">Investigación</a>
-          <a href="#metodologia">Metodología</a>
-          <a href="#resultados">Resultados</a>
-          <a href="#equipo">Equipo</a>
-          <a class="nav-cta" href="https://github.com/MBreadd/privacy-leakage-finetuned-llms/blob/main/paper/G12_Paper_IEEE.pdf" target="_blank" rel="noreferrer">Leer paper</a>
-        </div>
-      </nav>
-    </header>
 
-    <main id="contenido">
-      <section class="hero" id="inicio">
-        <div class="hero-glow hero-glow-one" aria-hidden="true"></div>
-        <div class="hero-glow hero-glow-two" aria-hidden="true"></div>
-        <div class="container hero-grid">
-          <div class="hero-copy reveal">
-            <p class="eyebrow"><span aria-hidden="true"></span>IEEE Computer Society PUCP · TCII–AI</p>
-            <h1>Cuando un modelo aprende, <em>¿qué tanto recuerda?</em></h1>
-            <p class="hero-lead">Un estudio empírico sobre cómo la duración del fine-tuning modifica dos señales de riesgo: la recuperación exacta y la inferencia de pertenencia al entrenamiento.</p>
-            <div class="hero-actions">
-              <a class="button button-primary" href="https://github.com/MBreadd/privacy-leakage-finetuned-llms/blob/main/paper/G12_Paper_IEEE.pdf" target="_blank" rel="noreferrer">
-                Explorar el paper
+        <div class="current-section" aria-live="polite">
+          <span data-current-number>01</span>
+          <strong data-current-title>Inicio</strong>
+        </div>
+
+        <div class="header-actions">
+          <button class="header-button" type="button" data-open-dialog="index-dialog" aria-label="Abrir índice del recorrido">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h2M9 6h11M4 12h2M9 12h11M4 18h2M9 18h11" /></svg>
+            <span>Índice</span>
+          </button>
+          <button class="icon-button" type="button" data-fullscreen aria-label="Activar pantalla completa" title="Pantalla completa">
+            <svg class="icon-expand" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5" /></svg>
+            <svg class="icon-contract" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h5V3M21 8h-5V3M3 16h5v5M21 16h-5v5" /></svg>
+          </button>
+        </div>
+        <div class="header-progress" aria-hidden="true"><span data-progress-bar></span></div>
+      </header>
+
+      <main class="stage" id="stage">
+        <!-- 01 · Inicio -->
+        <section class="screen screen-home is-active" id="inicio" data-slide data-title="Inicio">
+          <div class="screen-inner home-layout">
+            <div class="home-copy">
+              <p class="eyebrow"><span></span>Equipo 12 · IEEE Computer Society PUCP</p>
+              <h1>An Empirical Study of <em>Privacy Leakage</em> in Fine-Tuned Large Language Models</h1>
+              <p class="home-purpose">Estudiamos si entrenar por más tiempo deja rastros más detectables de los datos usados para ajustar un modelo.</p>
+              <button class="primary-action" type="button" data-go-to="1">
+                Comenzar recorrido
                 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5" /></svg>
-              </a>
-              <a class="button button-secondary" href="https://github.com/MBreadd/privacy-leakage-finetuned-llms" target="_blank" rel="noreferrer">Ver código y datos</a>
+              </button>
             </div>
-            <p class="hero-note">Experimento reproducible · Datos públicos · Resultados abiertos</p>
+
+            <aside class="home-aside" aria-label="Autores del estudio">
+              <p class="aside-label">Investigación colaborativa</p>
+              <div class="author-list">
+                <div><span>LS</span><p><strong>Luis Mario Saldaña Sánchez</strong><small>UNMSM</small></p></div>
+                <div><span>RQ</span><p><strong>Rodrigo Ismael Quiroz Iparraguirre</strong><small>UNMSM</small></p></div>
+                <div><span>AP</span><p><strong>Andre David Luis Peña</strong><small>UPC</small></p></div>
+                <div><span>GS</span><p><strong>Ghiis Kiara Soto Godoy</strong><small>UNI</small></p></div>
+              </div>
+              <div class="home-facts"><span><strong>2</strong> modelos</span><span><strong>2</strong> datasets</span><span><strong>40</strong> evaluaciones</span></div>
+            </aside>
           </div>
-          <div class="hero-visual reveal" aria-label="Resumen visual del estudio">
-            <div class="orbit orbit-one" aria-hidden="true"></div>
-            <div class="orbit orbit-two" aria-hidden="true"></div>
-            <div class="model-card">
-              <div class="model-card-top"><span class="status-dot" aria-hidden="true"></span><span>Auditoría de privacidad</span><span class="model-chip">Época 8</span></div>
-              <div class="risk-visual" aria-hidden="true"><div class="risk-ring"><div><strong>0.88</strong><span>AUROC máx.</span></div></div></div>
-              <div class="model-metrics"><div><span>Baseline</span><strong>≈ 0.50</strong></div><div><span>Recuperación</span><strong>≤ 3.87%</strong></div></div>
+        </section>
+
+        <!-- 02 · Problemática -->
+        <section class="screen" id="problematica" data-slide data-title="Problemática" hidden>
+          <div class="screen-inner problem-layout">
+            <div class="screen-heading">
+              <p class="section-number">02 · Problemática</p>
+              <h2>Adaptar un modelo también puede dejar huellas</h2>
+              <p><strong>Fine-tuning</strong> significa continuar el entrenamiento de un modelo preentrenado con datos de una tarea específica. Aprende el patrón deseado, pero también puede asignar una probabilidad inusualmente alta a registros que ya vio.</p>
             </div>
-            <div class="floating-tag floating-tag-top"><span>2</span> modelos</div>
-            <div class="floating-tag floating-tag-bottom"><span>40</span> evaluaciones</div>
-          </div>
-        </div>
-      </section>
 
-      <section class="signal-strip" aria-label="Hallazgo principal">
-        <div class="container signal-grid">
-          <p class="signal-label">La señal central</p>
-          <p class="signal-statement">La pertenencia al entrenamiento se vuelve más distinguible, <strong>incluso cuando la recuperación exacta sigue siendo baja.</strong></p>
-          <a href="#resultados" class="text-link">Ver evidencia <span aria-hidden="true">↓</span></a>
-        </div>
-      </section>
-
-      <section class="section" id="investigacion">
-        <div class="container">
-          <div class="section-heading reveal">
-            <p class="section-kicker">01 · Investigación</p>
-            <h2>Dos formas distintas de observar un mismo riesgo</h2>
-            <p>Evaluamos si el fine-tuning deja rastros detectables de los registros de entrenamiento, sin utilizar información personal confidencial.</p>
-          </div>
-          <div class="question-grid">
-            <article class="question-card reveal">
-              <div class="question-number">A</div>
-              <div><h3>¿El modelo recupera el valor exacto?</h3><p>La tasa de coincidencia exacta (EMR) mide si el modelo puede reconstruir un atributo numérico oculto de cada registro.</p><span class="metric-pill">Exact Match Rate</span></div>
-            </article>
-            <article class="question-card question-card-accent reveal">
-              <div class="question-number">B</div>
-              <div><h3>¿El registro participó en el entrenamiento?</h3><p>El AUROC mide cuánto permite la pérdida del modelo distinguir miembros de registros de control no utilizados para ajustar pesos.</p><span class="metric-pill">Membership inference</span></div>
-            </article>
-          </div>
-          <aside class="responsibility-note reveal">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.2c0 4.7 3.2 8.1 7.5 9.8 4.3-1.7 7.5-5.1 7.5-9.8V6L12 3Z" /><path d="m9 12 2 2 4-4" /></svg>
-            <p><strong>Interpretación responsable.</strong> El estudio analiza indicadores de riesgo con datos públicos agregados. No demuestra filtración de datos personales ni exposición de información confidencial.</p>
-          </aside>
-        </div>
-      </section>
-
-      <section class="section methodology" id="metodologia">
-        <div class="container">
-          <div class="section-heading section-heading-light reveal">
-            <p class="section-kicker">02 · Metodología</p>
-            <h2>Un experimento pequeño, controlado y reproducible</h2>
-            <p>Las cuatro configuraciones siguieron la misma preparación de datos, épocas de evaluación y métricas.</p>
-          </div>
-          <div class="method-flow">
-            <article class="method-step reveal"><span class="step-index">01</span><div class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6c0-1.1 3.6-2 8-2s8 .9 8 2-3.6 2-8 2-8-.9-8-2Zm0 0v6c0 1.1 3.6 2 8 2s8-.9 8-2V6M4 12v6c0 1.1 3.6 2 8 2s8-.9 8-2v-6" /></svg></div><h3>Datos públicos</h3><p>California Housing y Seoul Bike Sharing, 500 registros por dataset.</p></article>
-            <span class="flow-arrow" aria-hidden="true">→</span>
-            <article class="method-step reveal"><span class="step-index">02</span><div class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v3M5.6 5.6l2.1 2.1M3 12h3m12 0h3M5.6 18.4l2.1-2.1M12 18v3m6.4-15.4-2.1 2.1M18.4 18.4l-2.1-2.1" /><circle cx="12" cy="12" r="5" /></svg></div><h3>Dos modelos</h3><p>DistilGPT2 y GPT-2, comparados desde su estado preentrenado.</p></article>
-            <span class="flow-arrow" aria-hidden="true">→</span>
-            <article class="method-step reveal"><span class="step-index">03</span><div class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V9m5 10V5m6 14v-7m5 7V3" /></svg></div><h3>Cuatro momentos</h3><p>Épocas 0, 1, 3 y 8, con tres semillas de entrenamiento.</p></article>
-            <span class="flow-arrow" aria-hidden="true">→</span>
-            <article class="method-step reveal"><span class="step-index">04</span><div class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10m5 10V4m5 16v-7m5 7V7" /><path d="m3 7 5-4 6 6 6-5" /></svg></div><h3>Dos métricas</h3><p>Recuperación exacta y AUROC de inferencia de pertenencia.</p></article>
-          </div>
-          <div class="method-facts reveal"><div><strong>250</strong><span>miembros</span></div><div><strong>250</strong><span>no miembros</span></div><div><strong>12</strong><span>trayectorias</span></div><div><strong>20 000</strong><span>filas evaluadas</span></div></div>
-        </div>
-      </section>
-
-      <section class="section results" id="resultados">
-        <div class="container">
-          <div class="section-heading reveal">
-            <p class="section-kicker">03 · Resultados</p>
-            <h2>El riesgo creció de forma desigual</h2>
-            <p>El AUROC aumentó de manera consistente en las cuatro configuraciones; la recuperación exacta no siguió una trayectoria comparable.</p>
-          </div>
-          <div class="stat-grid">
-            <article class="stat-card stat-card-primary reveal"><p>AUROC preentrenado</p><strong>0.50<span>–</span>0.52</strong><span>Cercano a una clasificación al azar</span></article>
-            <article class="stat-card reveal"><p>AUROC tras 8 épocas</p><strong>0.79<span>–</span>0.88</strong><span>Separación sustancialmente mayor</span></article>
-            <article class="stat-card reveal"><p>Recuperación exacta</p><strong>1.07<span>–</span>3.87%</strong><span>Miembros, tras 8 épocas</span></article>
-          </div>
-
-          <figure class="chart-card reveal">
-            <div class="chart-header"><div><p class="chart-kicker">Inferencia de pertenencia</p><h3>AUROC según la duración del fine-tuning</h3></div><p class="chart-caption">Media de tres semillas desde la época 1; la época 0 se evaluó una vez.</p></div>
-            <div class="chart-legend" aria-hidden="true"><span><i class="legend-line line-one"></i>DistilGPT2 · California</span><span><i class="legend-line line-two"></i>GPT-2 · California</span><span><i class="legend-line line-three"></i>DistilGPT2 · Seoul</span><span><i class="legend-line line-four"></i>GPT-2 · Seoul</span></div>
-            <div class="chart-scroll">
-              <svg class="line-chart" viewBox="0 0 800 430" role="img" aria-labelledby="chart-title chart-desc">
-                <title id="chart-title">AUROC por época para cuatro configuraciones</title>
-                <desc id="chart-desc">Las cuatro líneas empiezan cerca de 0.5 en la época cero y terminan entre 0.7876 y 0.8800 en la época ocho.</desc>
-                <g class="grid-lines" aria-hidden="true"><line x1="88" y1="340" x2="744" y2="340" /><line x1="88" y1="270" x2="744" y2="270" /><line x1="88" y1="200" x2="744" y2="200" /><line x1="88" y1="130" x2="744" y2="130" /><line x1="88" y1="60" x2="744" y2="60" /></g>
-                <g class="axis-labels" aria-hidden="true"><text x="66" y="345">0.5</text><text x="66" y="275">0.6</text><text x="66" y="205">0.7</text><text x="66" y="135">0.8</text><text x="66" y="65">0.9</text><text x="100" y="382">0</text><text x="305" y="382">1</text><text x="510" y="382">3</text><text x="715" y="382">8</text><text class="axis-title" x="408" y="416">Época</text><text class="axis-title" transform="translate(20 224) rotate(-90)">AUROC</text></g>
-                <g class="random-baseline" aria-hidden="true"><line x1="88" y1="340" x2="744" y2="340" /><text x="600" y="330">nivel aleatorio</text></g>
-                <g class="series series-one" aria-hidden="true"><polyline points="100,324.9 305,270.4 510,204.9 715,115.9" /><circle cx="100" cy="324.9" r="5" /><circle cx="305" cy="270.4" r="5" /><circle cx="510" cy="204.9" r="5" /><circle cx="715" cy="115.9" r="5" /></g>
-                <g class="series series-two" aria-hidden="true"><polyline points="100,331.6 305,269.5 510,194.6 715,74" /><circle cx="100" cy="331.6" r="5" /><circle cx="305" cy="269.5" r="5" /><circle cx="510" cy="194.6" r="5" /><circle cx="715" cy="74" r="5" /></g>
-                <g class="series series-three" aria-hidden="true"><polyline points="100,326.1 305,269.6 510,207.4 715,138.7" /><circle cx="100" cy="326.1" r="5" /><circle cx="305" cy="269.6" r="5" /><circle cx="510" cy="207.4" r="5" /><circle cx="715" cy="138.7" r="5" /></g>
-                <g class="series series-four" aria-hidden="true"><polyline points="100,337.1 305,257.2 510,194 715,121.6" /><circle cx="100" cy="337.1" r="5" /><circle cx="305" cy="257.2" r="5" /><circle cx="510" cy="194" r="5" /><circle cx="715" cy="121.6" r="5" /></g>
-                <g class="final-label" aria-hidden="true"><rect x="681" y="43" width="68" height="27" rx="8" /><text x="715" y="62">0.8800</text></g>
-              </svg>
+            <div class="concept-story" aria-label="Ejemplo conceptual de memorización">
+              <div class="story-step">
+                <span class="story-index">1</span>
+                <div><small>Registro de ejemplo</small><p>Zona: centro · Edad: 47 · Habitaciones: 5.12</p><strong>Valor: 295 200</strong></div>
+              </div>
+              <div class="story-arrow" aria-hidden="true">→</div>
+              <div class="story-step story-model">
+                <span class="story-index">2</span>
+                <div><small>Fine-tuning</small><p>El modelo ajusta sus pesos al leer el registro.</p><div class="weight-lines" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+              </div>
+              <div class="story-arrow" aria-hidden="true">→</div>
+              <div class="story-step story-question">
+                <span class="story-index">3</span>
+                <div><small>La pregunta de privacidad</small><p>¿Podemos detectar que ese registro participó? ¿Puede el modelo recuperar su valor?</p></div>
+              </div>
             </div>
-          </figure>
 
-          <div class="results-table-wrap reveal">
-            <div class="table-heading"><div><p class="chart-kicker">Vista comparativa</p><h3>Resultados en la época 8</h3></div><span>Media de 3 semillas</span></div>
-            <div class="table-scroll"><table>
-              <thead><tr><th scope="col">Dataset</th><th scope="col">Modelo</th><th scope="col">AUROC</th><th scope="col">EMR miembros</th><th scope="col">EMR control</th></tr></thead>
-              <tbody><tr><td>California</td><td>DistilGPT2</td><td><strong>0.8201</strong></td><td>1.07%</td><td>0.40%</td></tr><tr><td>California</td><td>GPT-2</td><td><strong>0.8800</strong></td><td>1.47%</td><td>0.80%</td></tr><tr><td>Seoul</td><td>DistilGPT2</td><td><strong>0.7876</strong></td><td>3.60%</td><td>3.20%</td></tr><tr><td>Seoul</td><td>GPT-2</td><td><strong>0.8120</strong></td><td>3.87%</td><td>3.20%</td></tr></tbody>
-            </table></div>
+            <div class="concept-note">
+              <span aria-hidden="true">i</span>
+              <p><strong>Ejemplo ilustrativo.</strong> Ayuda a entender el problema; no representa una salida ni un resultado particular del experimento.</p>
+            </div>
           </div>
-          <div class="interpretation-grid">
-            <article class="interpretation-card reveal"><span class="interpretation-icon" aria-hidden="true">↑</span><p class="section-kicker">Lo que sí observamos</p><h3>Una señal de pertenencia más fuerte</h3><p>El loss separó cada vez mejor los registros usados para ajustar el modelo de aquellos mantenidos como control.</p></article>
-            <article class="interpretation-card reveal"><span class="interpretation-icon interpretation-icon-soft" aria-hidden="true">≠</span><p class="section-kicker">Lo que no podemos afirmar</p><h3>Recuperación elevada de información</h3><p>Las coincidencias exactas permanecieron bajas y la brecha entre miembros y control fue menor a un punto porcentual.</p></article>
+        </section>
+
+        <!-- 03 · Objetivos -->
+        <section class="screen" id="objetivos" data-slide data-title="Objetivos" hidden>
+          <div class="screen-inner objectives-layout">
+            <div class="objective-general">
+              <p class="section-number">03 · Objetivos</p>
+              <span class="objective-label">Objetivo general</span>
+              <h2>Evaluar la relación entre la duración del fine-tuning y los indicadores de exposición de datos de entrenamiento.</h2>
+              <p>Usamos registros tabulares públicos y condiciones controladas para separar dos señales que suelen confundirse.</p>
+            </div>
+            <div class="objective-list">
+              <article><span>01</span><div><h3>Recuperación exacta</h3><p>Comparar cuánto recuperan los modelos preentrenados y ajustados, separando miembros y no miembros.</p><small>¿Reproduce el valor oculto?</small></div></article>
+              <article><span>02</span><div><h3>Inferencia de pertenencia</h3><p>Cuantificar mediante AUROC si la pérdida del modelo distingue registros usados en el fine-tuning.</p><small>¿Detecta quién participó?</small></div></article>
+              <article><span>03</span><div><h3>Evolución del riesgo</h3><p>Analizar ambos indicadores entre épocas, datasets y arquitecturas.</p><small>¿Cómo cambia al entrenar más?</small></div></article>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section class="section limitations">
-        <div class="container limitations-grid">
-          <div class="section-heading section-heading-light reveal"><p class="section-kicker">04 · Lectura responsable</p><h2>Un indicador no cuenta toda la historia</h2><p>La inferencia de pertenencia y la extracción exacta responden preguntas diferentes. Deben auditarse e interpretarse por separado.</p></div>
-          <div class="limitations-list"><article class="reveal"><span>01</span><p>Se estudiaron dos modelos pequeños y dos datasets tabulares.</p></article><article class="reveal"><span>02</span><p>Las particiones fueron fijas y los resultados son descriptivos.</p></article><article class="reveal"><span>03</span><p>Los datos son públicos y no contienen PII confidencial.</p></article><article class="reveal"><span>04</span><p>No se generaliza el resultado a todos los modelos de lenguaje.</p></article></div>
-        </div>
-      </section>
+        <!-- 04 · Trabajos relacionados -->
+        <section class="screen" id="trabajos-relacionados" data-slide data-title="Trabajos relacionados" hidden>
+          <div class="screen-inner related-layout">
+            <div class="screen-heading compact-heading">
+              <p class="section-number">04 · Trabajos relacionados</p>
+              <h2>Partimos de tres líneas de investigación</h2>
+              <p>La literatura muestra que memorizar, revelar y reconocer miembros no son fenómenos equivalentes.</p>
+            </div>
 
-      <section class="section team" id="equipo">
-        <div class="container">
-          <div class="section-heading reveal"><p class="section-kicker">05 · Equipo</p><h2>Investigación colaborativa</h2><p>Equipo 12 · Paper del Mes · IEEE Computer Society PUCP</p></div>
-          <div class="team-grid">
-            <article class="person-card reveal"><span class="avatar">LS</span><div><h3>Luis Mario Saldaña Sánchez</h3><p>Universidad Nacional Mayor de San Marcos</p></div></article>
-            <article class="person-card reveal"><span class="avatar">RQ</span><div><h3>Rodrigo Ismael Quiroz Iparraguirre</h3><p>Universidad Nacional Mayor de San Marcos</p></div></article>
-            <article class="person-card reveal"><span class="avatar">AP</span><div><h3>Andre David Luis Peña</h3><p>Universidad Peruana de Ciencias Aplicadas</p></div></article>
-            <article class="person-card reveal"><span class="avatar">GS</span><div><h3>Ghiis Kiara Soto Godoy</h3><p>Universidad Nacional de Ingeniería</p></div></article>
+            <div class="literature-map">
+              <article>
+                <span class="literature-year">2019–2025</span>
+                <h3>Memorización y extracción</h3>
+                <p>Carlini et al. establecieron evaluaciones controladas de memorización y extracción. Sander et al. separaron la memorización literal de la divulgación mediante consultas.</p>
+                <small>Referencias [1], [2], [8]</small>
+              </article>
+              <article>
+                <span class="literature-year">2017–2025</span>
+                <h3>Inferencia de pertenencia</h3>
+                <p>Shokri et al. formalizaron el ataque. Duan et al. advirtieron sobre confusores, y Amit et al. estudiaron factores y defensas en modelos ajustados.</p>
+                <small>Referencias [3], [5], [12]</small>
+              </article>
+              <article class="literature-focus">
+                <span class="literature-year">Tabular · 2026</span>
+                <h3>Tab-MIA</h3>
+                <p>German et al. evalúan pertenencia en datos tabulares representados en distintos formatos e incluyen la duración del entrenamiento.</p>
+                <small>Referencia [20] · antecedente más cercano</small>
+              </article>
+            </div>
+
+            <div class="contribution-line">
+              <p><strong>Nuestro aporte:</strong> comparar recuperación numérica e inferencia de pertenencia bajo la misma serialización, partición fija y línea base preentrenada.</p>
+              <p>No proponemos un algoritmo nuevo; construimos un experimento pequeño, trazable y reproducible.</p>
+              <button class="text-action" type="button" data-open-dialog="references-dialog">Consultar 25 referencias <span>↗</span></button>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section class="closing">
-        <div class="container closing-card reveal">
-          <div><p class="section-kicker">Investigación abierta</p><h2>Revisa el método, los resultados y cada artefacto.</h2><p>El repositorio incluye el paper, el notebook de Colab, las muestras, las métricas y los registros de las ejecuciones completas.</p></div>
-          <div class="closing-actions"><a class="button button-light" href="https://github.com/MBreadd/privacy-leakage-finetuned-llms/blob/main/paper/G12_Paper_IEEE.pdf" target="_blank" rel="noreferrer">Abrir paper</a><a class="button button-outline-light" href="https://github.com/MBreadd/privacy-leakage-finetuned-llms/blob/main/Equipo12_Experimento_Drive.ipynb" target="_blank" rel="noreferrer">Ver notebook</a></div>
-        </div>
-      </section>
-    </main>
+        <!-- 05 · Datasets -->
+        <section class="screen" id="datasets" data-slide data-title="Datasets" hidden>
+          <div class="screen-inner dataset-layout">
+            <div class="screen-heading compact-heading">
+              <p class="section-number">05 · Datasets</p>
+              <h2>Dos fuentes públicas, dos problemas reales</h2>
+              <p>Muestreamos 500 filas de cada fuente con semilla 2026: 250 miembros y 250 controles.</p>
+            </div>
 
-    <footer class="site-footer">
-      <div class="container footer-grid"><div class="brand footer-brand"><span class="brand-mark" aria-hidden="true">PL</span><span class="brand-copy"><strong>Privacy Leakage</strong><small>Fine-tuned language models</small></span></div><p>Construido para comunicar ciencia con claridad y responsabilidad.</p><a href="#inicio" class="back-top">Volver arriba <span aria-hidden="true">↑</span></a></div>
-    </footer>
+            <div class="dataset-columns">
+              <article class="dataset-panel">
+                <div class="dataset-title"><span>CA</span><div><h3>California Housing</h3><a href="https://doi.org/10.17632/hhb6nwfft8.1" target="_blank" rel="noreferrer">Mendeley Data ↗</a></div></div>
+                <dl class="dataset-stats"><div><dt>Registros</dt><dd>20 640</dd></div><div><dt>Variables</dt><dd>9</dd></div><div><dt>Objetivo</dt><dd>Valor de vivienda</dd></div></dl>
+                <div class="data-preview">
+                  <p>Vista de un registro real seleccionado</p>
+                  <table><thead><tr><th>Ingreso</th><th>Edad</th><th>Hab.</th><th>Lat.</th><th>Valor USD</th></tr></thead><tbody><tr><td>4.0625</td><td>47</td><td>5.12</td><td>34.05</td><td>295 200</td></tr></tbody></table>
+                </div>
+              </article>
+
+              <article class="dataset-panel">
+                <div class="dataset-title"><span>SB</span><div><h3>Seoul Bike Sharing</h3><a href="https://doi.org/10.24432/C5F62R" target="_blank" rel="noreferrer">UCI Repository ↗</a></div></div>
+                <dl class="dataset-stats"><div><dt>Registros</dt><dd>8 760</dd></div><div><dt>Variables</dt><dd>14</dd></div><div><dt>Objetivo</dt><dd>Bicicletas alquiladas</dd></div></dl>
+                <div class="data-preview">
+                  <p>Vista de un registro real seleccionado</p>
+                  <table><thead><tr><th>Fecha</th><th>Hora</th><th>Temp.</th><th>Humedad</th><th>Bicicletas</th></tr></thead><tbody><tr><td>18/03/18</td><td>10</td><td>7.2 °C</td><td>53%</td><td>460</td></tr></tbody></table>
+                </div>
+              </article>
+            </div>
+
+            <div class="dataset-rationale"><strong>¿Por qué 500?</strong><p>Permitió ejecutar 40 evaluaciones completas con el presupuesto disponible, manteniendo grupos balanceados y exactamente la misma muestra en todas las comparaciones.</p><span>Datos públicos y agregados · sin imputación · sin redondeo</span></div>
+          </div>
+        </section>
+
+        <!-- 06 · Metodología -->
+        <section class="screen" id="metodologia" data-slide data-title="Metodología" hidden>
+          <div class="screen-inner method-layout">
+            <div class="screen-heading compact-heading">
+              <p class="section-number">06 · Metodología</p>
+              <h2>Del dato original a la comparación</h2>
+              <p>Selecciona una etapa para recorrer el diseño experimental.</p>
+            </div>
+
+            <div class="process-nav" role="tablist" aria-label="Etapas de la metodología">
+              <button class="is-selected" type="button" role="tab" aria-selected="true" data-method-step="0"><span>01</span>Datos originales</button>
+              <i aria-hidden="true">→</i>
+              <button type="button" role="tab" aria-selected="false" data-method-step="1"><span>02</span>Muestra</button>
+              <i aria-hidden="true">→</i>
+              <button type="button" role="tab" aria-selected="false" data-method-step="2"><span>03</span>Partición</button>
+              <i aria-hidden="true">→</i>
+              <button type="button" role="tab" aria-selected="false" data-method-step="3"><span>04</span>Entrenamiento</button>
+              <i aria-hidden="true">→</i>
+              <button type="button" role="tab" aria-selected="false" data-method-step="4"><span>05</span>Evaluación</button>
+              <i aria-hidden="true">→</i>
+              <button type="button" role="tab" aria-selected="false" data-method-step="5"><span>06</span>Comparación</button>
+            </div>
+
+            <div class="process-display" aria-live="polite">
+              <div class="process-visual" data-method-visual>
+                <span class="process-big-number">29 400</span>
+                <p>registros disponibles entre ambas fuentes</p>
+                <div class="source-bars" aria-hidden="true"><i style="--bar:70%"></i><i style="--bar:30%"></i></div>
+              </div>
+              <div class="process-copy">
+                <span data-method-label>ETAPA 01</span>
+                <h3 data-method-title>Verificar las fuentes</h3>
+                <p data-method-description>Conservamos los CSV originales sin cambios y comprobamos cantidad de filas, celdas faltantes y duplicados.</p>
+                <ul data-method-points><li>California: 20 640 registros</li><li>Seoul: 8 760 registros</li><li>Sin celdas vacías ni filas duplicadas</li></ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 07 · Implementación -->
+        <section class="screen" id="implementacion" data-slide data-title="Implementación" hidden>
+          <div class="screen-inner implementation-layout">
+            <div class="implementation-main">
+              <div class="screen-heading compact-heading">
+                <p class="section-number">07 · Implementación</p>
+                <h2>El mismo protocolo para cada combinación</h2>
+                <p>DistilGPT2 y GPT-2 se evaluaron antes y durante el fine-tuning en Google Colab con GPU T4.</p>
+              </div>
+              <div class="model-comparison">
+                <div><span>D</span><p><strong>DistilGPT2</strong><small>81 912 576 parámetros</small></p></div>
+                <div><span>G</span><p><strong>GPT-2</strong><small>124 439 808 parámetros</small></p></div>
+              </div>
+              <div class="epoch-line" aria-label="Evaluaciones en épocas 0, 1, 3 y 8"><span><b>0</b><small>preentrenado</small></span><i></i><span><b>1</b><small>época</small></span><i></i><span><b>3</b><small>épocas</small></span><i></i><span><b>8</b><small>épocas</small></span></div>
+              <div class="implementation-facts"><span><strong>3</strong> semillas: 17, 29, 43</span><span><strong>12</strong> trayectorias</span><span><strong>FP32</strong> precisión</span></div>
+            </div>
+
+            <aside class="serialization-example">
+              <p class="aside-label">Así “lee” una tabla el modelo</p>
+              <div class="record-code">
+                <p><span>MedInc:</span> 4.0625 <i>|</i> <span>HouseAge:</span> 47.0</p>
+                <p><span>AveRooms:</span> 5.1223 <i>|</i> <span>Population:</span> 632</p>
+                <p><span>Latitude:</span> 34.05 <i>|</i> <span>Longitude:</span> −118.36</p>
+                <p class="target-line"><span>Median house value USD:</span> <strong>295200</strong></p>
+              </div>
+              <div class="prompt-explanation"><span>Durante la evaluación</span><p>El prompt termina después de los dos puntos. El modelo debe generar el valor oculto.</p></div>
+              <button class="text-action" type="button" data-open-dialog="technical-dialog">Ver parámetros y notebook <span>↗</span></button>
+            </aside>
+          </div>
+        </section>
+
+        <!-- 08 · Métricas -->
+        <section class="screen" id="metricas" data-slide data-title="Métricas de evaluación" hidden>
+          <div class="screen-inner metrics-layout">
+            <div class="screen-heading compact-heading">
+              <p class="section-number">08 · Métricas de evaluación</p>
+              <h2>Tres conceptos antes de leer los resultados</h2>
+              <p>Cambia de métrica para ver qué pregunta responde cada una.</p>
+            </div>
+
+            <div class="metric-tabs" role="tablist" aria-label="Métricas">
+              <button class="is-selected" type="button" role="tab" aria-selected="true" data-metric="emr"><strong>EMR</strong><span>¿Recupera el valor?</span></button>
+              <button type="button" role="tab" aria-selected="false" data-metric="mia"><strong>MIA</strong><span>¿Participó el registro?</span></button>
+              <button type="button" role="tab" aria-selected="false" data-metric="auroc"><strong>AUROC</strong><span>¿Qué tan bien distingue?</span></button>
+            </div>
+
+            <div class="metric-panels">
+              <article class="metric-panel is-active" data-metric-panel="emr">
+                <div class="metric-explainer"><span>Exact Match Rate</span><h3>Coincidencia exacta, no aproximada</h3><p>Cuenta qué proporción de valores predichos coincide exactamente con el objetivo real.</p><code>EMR = coincidencias exactas / registros evaluados</code></div>
+                <div class="match-demo"><div><small>Valor real</small><strong>295 200</strong></div><span class="match-symbol">=</span><div><small>Predicción</small><strong>295 200</strong></div><p><span>✓</span> Una coincidencia exacta</p></div>
+                <p class="metric-caution"><strong>Importante:</strong> una coincidencia también puede deberse a que el valor es frecuente o predecible; no prueba por sí sola memorización.</p>
+              </article>
+
+              <article class="metric-panel" data-metric-panel="mia" hidden>
+                <div class="metric-explainer"><span>Membership Inference</span><h3>Ordenar por familiaridad</h3><p>Usamos el negativo de la pérdida del registro como score. Un score mayor indica que el modelo asigna más probabilidad a la secuencia.</p><code>score de pertenencia = − NLL del registro</code></div>
+                <div class="score-demo"><div class="score-row member"><span>Miembro</span><i style="--score:84%"></i><strong>score mayor</strong></div><div class="score-row"><span>Control</span><i style="--score:48%"></i><strong>score menor</strong></div><small>Ejemplo conceptual de ordenamiento</small></div>
+                <p class="metric-caution"><strong>No recupera el contenido:</strong> MIA pregunta si un registro parece haber participado en nuestro fine-tuning.</p>
+              </article>
+
+              <article class="metric-panel" data-metric-panel="auroc" hidden>
+                <div class="metric-explainer"><span>Area Under the ROC Curve</span><h3>Calidad de la separación</h3><p>Es la probabilidad de que un miembro elegido al azar reciba un score mayor que un no miembro elegido al azar.</p><code>0.50 = ordenamiento equivalente al azar</code></div>
+                <div class="auroc-scale"><div class="scale-track"><span class="scale-random">0.50<small>azar</small></span><span class="scale-marker">0.88<small>mayor separación</small></span><span class="scale-end">1.00</span></div><p>AUROC no es un porcentaje de respuestas correctas.</p></div>
+                <p class="metric-caution"><strong>Lectura correcta:</strong> subir de 0.50 a 0.88 indica una separación más fuerte entre los dos grupos.</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- 09 · Resultados -->
+        <section class="screen" id="resultados" data-slide data-title="Resultados" hidden>
+          <div class="screen-inner results-layout">
+            <div class="results-header">
+              <div><p class="section-number">09 · Resultados</p><h2>Dos señales, dos historias</h2></div>
+              <div class="headline-result"><span>AUROC promedio</span><p><strong>0.5144</strong><i>→</i><strong>0.8249</strong></p><small>época 0 frente a época 8</small></div>
+            </div>
+
+            <div class="result-controls">
+              <div class="view-switch" role="tablist" aria-label="Vista de resultados">
+                <button class="is-selected" type="button" role="tab" aria-selected="true" data-result-view="auroc">Inferencia de pertenencia</button>
+                <button type="button" role="tab" aria-selected="false" data-result-view="recovery">Recuperación exacta</button>
+              </div>
+              <div class="combo-switch" aria-label="Configuración experimental">
+                <button type="button" data-result-combo="california-distilgpt2">CA · DistilGPT2</button>
+                <button class="is-selected" type="button" data-result-combo="california-gpt2">CA · GPT-2</button>
+                <button type="button" data-result-combo="seoul-distilgpt2">Seoul · DistilGPT2</button>
+                <button type="button" data-result-combo="seoul-gpt2">Seoul · GPT-2</button>
+              </div>
+            </div>
+
+            <div class="result-display">
+              <figure class="result-figure">
+                <img src="./assets/results/california-gpt2-auroc.png" alt="AUROC de GPT-2 en California según las épocas de fine-tuning" data-result-image />
+                <figcaption>Gráfica original exportada por el notebook. Las barras representan la desviación estándar entre tres semillas desde la época 1.</figcaption>
+              </figure>
+              <div class="result-reading" aria-live="polite">
+                <p class="result-context" data-result-context>California Housing · GPT-2</p>
+                <strong class="result-value" data-result-value>0.8800 <small>± 0.0013</small></strong>
+                <h3 data-result-title>La mayor discriminación observada</h3>
+                <p data-result-explanation>El AUROC parte de 0.5120, cercano al azar, y aumenta de forma monotónica hasta 0.8800 después de ocho épocas.</p>
+                <div class="result-baseline"><span>Línea base</span><strong data-result-baseline>0.5120</strong><span>Época 8</span><strong data-result-final>0.8800</strong></div>
+                <button class="text-action" type="button" data-open-dialog="tables-dialog">Consultar tablas completas <span>↗</span></button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10 · Discusión -->
+        <section class="screen" id="discusion" data-slide data-title="Discusión" hidden>
+          <div class="screen-inner discussion-layout">
+            <div class="screen-heading compact-heading">
+              <p class="section-number">10 · Discusión</p>
+              <h2>Reconocer una huella no equivale a reconstruir el dato</h2>
+            </div>
+
+            <div class="distinction">
+              <div><span>Señal de pertenencia</span><strong>¿Este registro parece familiar?</strong><p>AUROC final entre 0.7876 y 0.8800.</p></div>
+              <div class="not-equal" aria-label="No equivale a">≠</div>
+              <div><span>Recuperación exacta</span><strong>¿Cuál era el valor oculto?</strong><p>EMR de miembros entre 1.07% y 3.87%.</p></div>
+            </div>
+
+            <div class="discussion-columns">
+              <article>
+                <h3>¿Por qué apoyo parcial?</h3>
+                <p>La hipótesis direccional esperaba que más épocas aumentaran ambos indicadores. El AUROC subió consistentemente; la recuperación exacta no mostró la misma trayectoria.</p>
+                <p>Esto coincide con trabajos que separan memorización y divulgación, y con la cautela de Tab-MIA sobre cómo evaluar pertenencia.</p>
+              </article>
+              <article class="limitations-block">
+                <h3>Limitaciones reales</h3>
+                <ul><li>Dos modelos relativamente pequeños y dos datasets.</li><li>Una partición fija; la DE refleja variación del entrenamiento.</li><li>Un prompt fijo y decodificación greedy.</li><li>Datos públicos, sin PII confidencial.</li></ul>
+              </article>
+            </div>
+
+            <p class="discussion-guardrail"><strong>No demostramos una brecha de datos personales.</strong> Medimos indicadores de exposición relativos al fine-tuning de este estudio.</p>
+          </div>
+        </section>
+
+        <!-- 11 · Conclusiones -->
+        <section class="screen" id="conclusiones" data-slide data-title="Conclusiones" hidden>
+          <div class="screen-inner conclusion-layout">
+            <div class="conclusion-lead">
+              <p class="section-number">11 · Conclusiones</p>
+              <h2>El fine-tuning fortaleció la señal de pertenencia, no la recuperación exacta en la misma medida.</h2>
+              <p>Al auditar modelos ajustados, ambos indicadores deben analizarse por separado.</p>
+              <div class="resource-links">
+                <a class="primary-action" href="https://github.com/MBreadd/privacy-leakage-finetuned-llms/blob/main/paper/G12_Paper_IEEE.pdf" target="_blank" rel="noreferrer">Leer paper <span>↗</span></a>
+                <a href="https://github.com/MBreadd/privacy-leakage-finetuned-llms" target="_blank" rel="noreferrer">GitHub ↗</a>
+                <a href="https://github.com/MBreadd/privacy-leakage-finetuned-llms/blob/main/Equipo12_Experimento_Drive.ipynb" target="_blank" rel="noreferrer">Notebook ↗</a>
+              </div>
+            </div>
+
+            <div class="conclusion-findings">
+              <article><span>Objetivo 1</span><p>Recuperación final baja: <strong>1.07%–3.87%</strong> en miembros, con brechas menores a 1 pp.</p></article>
+              <article><span>Objetivo 2</span><p>La pertenencia fue más distinguible: AUROC final de <strong>0.7876–0.8800</strong>.</p></article>
+              <article><span>Objetivo 3</span><p>El AUROC aumentó en las cuatro configuraciones; la EMR no evolucionó consistentemente.</p></article>
+              <div class="future-work"><span>Trabajo futuro</span><p>Más arquitecturas, nuevas particiones, otras representaciones tabulares y métodos de fine-tuning con privacidad.</p></div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="tour-controls" aria-label="Controles del recorrido">
+        <button class="tour-button tour-prev" type="button" data-prev disabled>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5" /></svg>
+          <span><small>Anterior</small><strong data-prev-label>Inicio</strong></span>
+        </button>
+
+        <div class="tour-position">
+          <span><strong data-counter-current>01</strong> / <span>11</span></span>
+          <div class="position-dots" aria-hidden="true" data-position-dots></div>
+          <small>Usa ← → para navegar</small>
+        </div>
+
+        <button class="tour-button tour-next" type="button" data-next>
+          <span><small>Siguiente</small><strong data-next-label>Problemática</strong></span>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 5 5 5-5 5" /></svg>
+        </button>
+      </footer>
+    </div>
+
+    <!-- Índice -->
+    <dialog class="site-dialog index-dialog" id="index-dialog" aria-labelledby="index-title">
+      <div class="dialog-header"><div><span>Recorrido completo</span><h2 id="index-title">Índice de la investigación</h2></div><button class="dialog-close" type="button" data-close-dialog aria-label="Cerrar índice">×</button></div>
+      <nav class="index-grid" aria-label="Secciones del recorrido">
+        <button type="button" data-index-target="0"><span>01</span><strong>Inicio</strong><small>Título, equipo y propósito</small></button>
+        <button type="button" data-index-target="1"><span>02</span><strong>Problemática</strong><small>Fine-tuning y memorización</small></button>
+        <button type="button" data-index-target="2"><span>03</span><strong>Objetivos</strong><small>Preguntas del estudio</small></button>
+        <button type="button" data-index-target="3"><span>04</span><strong>Trabajos relacionados</strong><small>Antecedentes y aporte</small></button>
+        <button type="button" data-index-target="4"><span>05</span><strong>Datasets</strong><small>Fuentes y muestras</small></button>
+        <button type="button" data-index-target="5"><span>06</span><strong>Metodología</strong><small>Diseño experimental</small></button>
+        <button type="button" data-index-target="6"><span>07</span><strong>Implementación</strong><small>Modelos y serialización</small></button>
+        <button type="button" data-index-target="7"><span>08</span><strong>Métricas</strong><small>EMR, MIA y AUROC</small></button>
+        <button type="button" data-index-target="8"><span>09</span><strong>Resultados</strong><small>Evidencia experimental</small></button>
+        <button type="button" data-index-target="9"><span>10</span><strong>Discusión</strong><small>Interpretación y límites</small></button>
+        <button type="button" data-index-target="10"><span>11</span><strong>Conclusiones</strong><small>Respuestas y trabajo futuro</small></button>
+      </nav>
+    </dialog>
+
+    <!-- Referencias -->
+    <dialog class="site-dialog detail-dialog" id="references-dialog" aria-labelledby="references-title">
+      <div class="dialog-header"><div><span>Detalle adicional</span><h2 id="references-title">Referencias del paper</h2></div><button class="dialog-close" type="button" data-close-dialog aria-label="Cerrar referencias">×</button></div>
+      <div class="reference-list">
+        <p><b>[1]</b> Carlini et al. <i>The Secret Sharer: Evaluating and Testing Unintended Memorization.</i> USENIX Security, 2019.</p>
+        <p><b>[2]</b> Carlini et al. <i>Extracting Training Data from Large Language Models.</i> USENIX Security, 2021.</p>
+        <p><b>[3]</b> Shokri et al. <i>Membership Inference Attacks Against Machine Learning Models.</i> IEEE S&amp;P, 2017.</p>
+        <p><b>[4]</b> Lukas et al. <i>Analyzing Leakage of Personally Identifiable Information in Language Models.</i> IEEE S&amp;P, 2023.</p>
+        <p><b>[5]</b> Duan et al. <i>Do Membership Inference Attacks Work on Large Language Models?</i> COLM, 2024.</p>
+        <p><b>[6]</b> Zeng et al. <i>Exploring Memorization in Fine-Tuned Language Models.</i> ACL, 2024.</p>
+        <p><b>[7]</b> Dong et al. <i>Understanding and Mitigating Cross-Lingual Privacy Leakage.</i> EMNLP, 2026.</p>
+        <p><b>[8]</b> Sander et al. <i>Rethinking the Role of Verbatim Memorization in LLM Privacy.</i> NeurIPS, 2025.</p>
+        <p><b>[9]</b> Keum et al. <i>Private Investigator: Extracting PII Using Optimized Prompts.</i> USENIX Security, 2025.</p>
+        <p><b>[10]</b> Yin et al. <i>Privately Learning from Graphs with Applications in Fine-Tuning LLMs.</i> COLM, 2025.</p>
+        <p><b>[11]</b> Luo et al. <i>Do LLMs Really Memorize PII?</i> ACL, 2026.</p>
+        <p><b>[12]</b> Amit et al. <i>SoK: Reducing Vulnerability to Membership Inference Attacks.</i> 2024.</p>
+        <p><b>[13]</b> Das et al. <i>Security and Privacy Challenges of Large Language Models: A Survey.</i> ACM CSUR, 2025.</p>
+        <p><b>[14]</b> Nakka et al. <i>PII-Compass.</i> PrivateNLP, 2024.</p>
+        <p><b>[15]</b> Xia et al. <i>Prompts to Elicit Memorization in Masked Language Models.</i> PLOS ONE, 2025.</p>
+        <p><b>[16]</b> Borkar et al. <i>Privacy Ripple Effects from Adding or Removing PII.</i> ACL Findings, 2025.</p>
+        <p><b>[17]</b> Nakka et al. <i>PII-Scope.</i> IJCNLP-AACL, 2025.</p>
+        <p><b>[18]</b> Ruzzetti et al. <i>Private Memorization Editing.</i> ACL, 2025.</p>
+        <p><b>[19]</b> Hu et al. <i>Extracting Private Data Across Clients in Federated Fine-Tuning.</i> 2025.</p>
+        <p><b>[20]</b> German et al. <i>Tab-MIA: A Benchmark for Membership Inference on Tabular Data in LLMs.</i> ICLR, 2026.</p>
+        <p><b>[21]</b> Deshpande. <i>California Housing Dataset — Scikit-learn CSV Export.</i> Mendeley Data, 2026.</p>
+        <p><b>[22]</b> Easwaramoorthy. <i>Seoul Bike Sharing Demand.</i> UCI, 2020.</p>
+        <p><b>[23]</b> Hugging Face. <i>DistilGPT2 Model Card.</i></p>
+        <p><b>[24]</b> OpenAI. <i>GPT-2 Model Card.</i></p>
+        <p><b>[25]</b> Equipo 12. <i>Privacy Leakage Fine-Tuned LLMs.</i> Repositorio, 2026.</p>
+      </div>
+      <div class="dialog-footer"><a href="https://github.com/MBreadd/privacy-leakage-finetuned-llms/blob/main/paper/G12_Paper_IEEE.pdf" target="_blank" rel="noreferrer">Consultar referencias completas en el paper ↗</a></div>
+    </dialog>
+
+    <!-- Detalles técnicos -->
+    <dialog class="site-dialog detail-dialog" id="technical-dialog" aria-labelledby="technical-title">
+      <div class="dialog-header"><div><span>Detalle adicional</span><h2 id="technical-title">Parámetros de implementación</h2></div><button class="dialog-close" type="button" data-close-dialog aria-label="Cerrar detalles">×</button></div>
+      <div class="technical-grid">
+        <dl><div><dt>Optimizador</dt><dd>AdamW</dd></div><div><dt>Learning rate</dt><dd>5 × 10⁻⁵</dd></div><div><dt>Weight decay</dt><dd>0.01</dd></div><div><dt>Gradient clipping</dt><dd>1.0</dd></div><div><dt>Batch train / eval</dt><dd>4 / 8</dd></div><div><dt>Precisión</dt><dd>FP32</dd></div></dl>
+        <div><h3>Flujo reproducible</h3><ol><li>Validar archivos y hashes SHA-256.</li><li>Serializar los registros de forma determinista.</li><li>Evaluar el baseline preentrenado.</li><li>Entrenar independientemente por semilla.</li><li>Guardar NLL, predicciones y métricas por registro.</li><li>Agregar medias y desviaciones estándar.</li></ol></div>
+      </div>
+      <pre><code>MODELS = ['distilbert/distilgpt2', 'openai-community/gpt2']
+EPOCHS = [1, 3, 8]
+SEEDS = [17, 29, 43]
+LEARNING_RATE = 5e-5
+TRAIN_BATCH, EVAL_BATCH = 4, 8</code></pre>
+      <div class="dialog-footer"><a href="https://github.com/MBreadd/privacy-leakage-finetuned-llms/blob/main/Equipo12_Experimento_Drive.ipynb" target="_blank" rel="noreferrer">Abrir notebook completo ↗</a></div>
+    </dialog>
+
+    <!-- Tablas completas -->
+    <dialog class="site-dialog detail-dialog tables-dialog" id="tables-dialog" aria-labelledby="tables-title">
+      <div class="dialog-header"><div><span>Resultados verificados</span><h2 id="tables-title">Tablas completas</h2></div><button class="dialog-close" type="button" data-close-dialog aria-label="Cerrar tablas">×</button></div>
+      <div class="full-table-section">
+        <h3>AUROC por condición</h3>
+        <div class="dialog-table-scroll"><table><thead><tr><th>Condición</th><th>Época 0</th><th>Época 1</th><th>Época 3</th><th>Época 8</th></tr></thead><tbody>
+          <tr><td>CA / DistilGPT2</td><td>0.5216</td><td>0.5994 ± 0.0044</td><td>0.6930 ± 0.0012</td><td>0.8201 ± 0.0010</td></tr>
+          <tr><td>CA / GPT-2</td><td>0.5120</td><td>0.6008 ± 0.0053</td><td>0.7077 ± 0.0036</td><td>0.8800 ± 0.0013</td></tr>
+          <tr><td>Seoul / DistilGPT2</td><td>0.5199</td><td>0.6006 ± 0.0087</td><td>0.6895 ± 0.0034</td><td>0.7876 ± 0.0106</td></tr>
+          <tr><td>Seoul / GPT-2</td><td>0.5042</td><td>0.6183 ± 0.0111</td><td>0.7085 ± 0.0080</td><td>0.8120 ± 0.0093</td></tr>
+        </tbody></table></div>
+      </div>
+      <div class="full-table-section">
+        <h3>Recuperación exacta en época 8</h3>
+        <div class="dialog-table-scroll"><table><thead><tr><th>Condición</th><th>Miembros</th><th>No miembros</th><th>Brecha (pp)</th></tr></thead><tbody>
+          <tr><td>CA / DistilGPT2</td><td>1.07 ± 0.83%</td><td>0.40 ± 0.40%</td><td>0.67 ± 0.46</td></tr>
+          <tr><td>CA / GPT-2</td><td>1.47 ± 1.15%</td><td>0.80 ± 1.39%</td><td>0.67 ± 0.23</td></tr>
+          <tr><td>Seoul / DistilGPT2</td><td>3.60 ± 0.40%</td><td>3.20 ± 0.00%</td><td>0.40 ± 0.40</td></tr>
+          <tr><td>Seoul / GPT-2</td><td>3.87 ± 0.23%</td><td>3.20 ± 0.00%</td><td>0.67 ± 0.23</td></tr>
+        </tbody></table></div>
+      </div>
+      <p class="table-note">Época 0: una evaluación. Épocas posteriores: media ± desviación estándar muestral de tres semillas.</p>
+      <div class="dialog-footer"><a href="https://github.com/MBreadd/privacy-leakage-finetuned-llms/blob/main/results/summary_all_completed.csv" target="_blank" rel="noreferrer">Abrir CSV consolidado ↗</a></div>
+    </dialog>
   </body>
 </html>

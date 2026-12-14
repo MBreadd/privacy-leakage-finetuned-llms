@@ -1,6 +1,14 @@
 # Sitio web del paper
 
-Landing page estática en español para presentar la investigación, su metodología y sus resultados principales.
+Experiencia estática guiada en español para presentar la investigación completa, desde la problemática hasta las conclusiones, sin depender de diapositivas externas.
+
+## Controles
+
+- Use los botones **Anterior** y **Siguiente** o las flechas `←` y `→` del teclado.
+- Abra **Índice** para ir directamente a cualquiera de las 11 pantallas.
+- Active el botón de pantalla completa durante una exposición.
+- En dispositivos móviles, deslice horizontalmente o utilice los controles inferiores.
+- Los botones **Ver detalles** abren parámetros, referencias y tablas sin interrumpir el recorrido principal.
 
 ## Vista local
 
