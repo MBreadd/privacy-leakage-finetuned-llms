@@ -1,0 +1,5 @@
+dataset,group,constant_prediction,n,exact,emr
+california,member,500001,250,11,0.044
+california,nonmember,500001,250,16,0.064
+seoul,member,0,250,8,0.032
+seoul,nonmember,0,250,8,0.032

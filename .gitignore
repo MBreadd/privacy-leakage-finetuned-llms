@@ -1,0 +1,28 @@
+# Python y notebooks
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+.env
+.env.*
+
+# Pesos y cachés de modelos
+.cache/
+checkpoints/
+*.safetensors
+pytorch_model*.bin
+*.pt
+*.pth
+
+# Archivos temporales de LaTeX
+*.aux
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.toc
+
+# Sistema operativo
+.DS_Store
+Thumbs.db

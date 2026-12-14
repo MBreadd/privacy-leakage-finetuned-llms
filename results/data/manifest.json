@@ -1,0 +1,70 @@
+{
+  "sampling_seed": 2026,
+  "sample_per_dataset": 500,
+  "datasets": {
+    "california": {
+      "raw_file": "california_housing.csv",
+      "source_path": "california_housing.csv",
+      "raw_sha256": "94ef369b909f5c725340b512b7c9a05c1550a554b6592d29303990e3ba521a1f",
+      "raw_rows": 20640,
+      "raw_columns": 9,
+      "missing_cells": 0,
+      "duplicate_rows": 0,
+      "duplicate_predictor_rows": 0,
+      "sample_file": "california_500.csv",
+      "sample_sha256": "f00e359a8e43dec423b60ec9632382fd0ec116d009e4afee413d5e850d1e3f82",
+      "target_original": "MedHouseVal",
+      "target_unit": "USD",
+      "sample_statistics": {
+        "members": {
+          "n": 250,
+          "mean": 216367.644,
+          "median": 186250.0,
+          "sd": 117704.26946433938,
+          "min": 53300,
+          "max": 500001
+        },
+        "nonmembers": {
+          "n": 250,
+          "mean": 206238.864,
+          "median": 186050.0,
+          "sd": 120195.33088401881,
+          "min": 52000,
+          "max": 500001
+        }
+      }
+    },
+    "seoul": {
+      "raw_file": "SeoulBikeData.csv",
+      "source_path": "SeoulBikeData.csv",
+      "raw_sha256": "373339b71a8935d69e9af0abf26a70744632119862eeb3919efb389a7b749c60",
+      "raw_rows": 8760,
+      "raw_columns": 14,
+      "missing_cells": 0,
+      "duplicate_rows": 0,
+      "duplicate_predictor_rows": 0,
+      "sample_file": "seoul_500.csv",
+      "sample_sha256": "de7fb626ff0669dd0df283ba8a03354eb7b2ac31588bfc116ed4264991bae291",
+      "target_original": "Rented Bike Count",
+      "target_unit": "bicycles",
+      "sample_statistics": {
+        "members": {
+          "n": 250,
+          "mean": 663.024,
+          "median": 419.0,
+          "sd": 642.3457321274341,
+          "min": 0,
+          "max": 3172
+        },
+        "nonmembers": {
+          "n": 250,
+          "mean": 680.556,
+          "median": 527.0,
+          "sd": 619.4981766133856,
+          "min": 0,
+          "max": 3245
+        }
+      }
+    }
+  }
+}

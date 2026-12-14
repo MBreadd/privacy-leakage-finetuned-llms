@@ -1,0 +1,264 @@
+\documentclass[conference,a4paper]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{cite,amsmath,amssymb,graphicx,booktabs,array,url,xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{flafter}
+\renewcommand{\IEEEkeywordsname}{Keywords}
+\urlstyle{same}
+\graphicspath{{figures/}}
+\newcommand{\authorcell}[4]{\begin{minipage}[t]{0.323\textwidth}\centering
+{\small #1}\\
+{\footnotesize\itshape [Department]}\\
+{\footnotesize\itshape #2}\\
+{\footnotesize Lima, Peru}\\
+{\scriptsize #3, ORCID: #4}
+\end{minipage}}
+\begin{document}
+\title{An Empirical Study of Privacy Leakage in Fine-Tuned Large Language Models}
+% Confirm departments, institutional affiliations, and ORCID identifiers before submission.
+\author{\begin{tabular}{@{}c@{\hspace{0.008\textwidth}}c@{\hspace{0.008\textwidth}}c@{}}
+\authorcell{Luis Mario Saldaña Sánchez}{Universidad Nacional Mayor de San Marcos}{luis.saldanas@unmsm.edu.pe}{[pending]} &
+\authorcell{Rodrigo Ismael Quiroz Iparraguirre}{Universidad Nacional Mayor de San Marcos}{rodrigo.quiroz@unmsm.edu.pe}{[pending]} &
+\authorcell{Andre David Luis Peña}{Universidad Peruana de Ciencias Aplicadas}{U202623070@upc.edu.pe}{[pending]}\\[1.0ex]
+\multicolumn{3}{c}{\authorcell{Ghiis Kiara Soto Godoy}{Universidad Nacional de Ingeniería}{ghiis.soto.g@uni.pe}{[pending]}}
+\end{tabular}}
+\maketitle
+
+\begin{abstract}
+Fine-tuning pretrained language models on structured data may increase the risk that individual training records leave detectable traces in model parameters. This study evaluates how fine-tuning duration affects exact recovery of withheld numerical attributes and membership discrimination. Two public datasets, California Housing and Seoul Bike Sharing Demand, were sampled to obtain 500 records each, with 250 fine-tuning members and 250 held-out non-members per dataset. DistilGPT2 and GPT-2 were evaluated before fine-tuning and after one, three and eight epochs, using three training seeds per model-dataset combination. Exact match rate measured numerical recovery, while the area under the receiver operating characteristic curve (AUROC) measured membership discrimination based on record-level language modeling loss. Mean AUROC increased from 0.5042--0.5216 at baseline to 0.7876--0.8800 after eight epochs across the four configurations. However, member exact recovery at eight epochs ranged from 1.07\% to 3.87\%, with member--non-member gaps of only 0.40--0.67 percentage points. These findings indicate that membership discrimination can strengthen substantially during fine-tuning even when exact attribute recovery remains limited. The study uses real public aggregate records as a proxy for training-data privacy risk and does not establish disclosure of confidential personal information.
+\end{abstract}
+\begin{IEEEkeywords}
+fine-tuning, privacy leakage, language models, tabular data, membership inference
+\end{IEEEkeywords}
+\section{Introduction}
+Pretrained large language models (LLMs) can be adapted to specialized tasks through fine-tuning. Although this process is useful for learning domain-specific patterns, it can also lead to the retention of training examples. Carlini et al. proposed controlled methods to evaluate unintended memorization \cite{r1} and subsequently demonstrated that individual training sequences could be recovered from GPT-2 \cite{r2}. When training data contain confidential information, such memorization may become a privacy risk.
+
+Membership inference evaluates whether a record participated in model training \cite{r3}, whereas data extraction examines whether a model reproduces information from a training record. Lukas et al. examined personally identifiable information (PII) leakage in language models \cite{r4}. Duan et al. showed that differences between member and non-member distributions can confound membership inference evaluation \cite{r5}. Consequently, a controlled comparison requires known membership labels, a pretrained baseline and consistent data preparation.
+
+The general objective of this work is to evaluate the relationship between fine-tuning duration and training-data leakage indicators using real public tabular records. The specific objectives are (1) to compare exact attribute recovery between pretrained and fine-tuned models for member and non-member records, (2) to quantify membership discrimination using the area under the receiver operating characteristic curve (AUROC), and (3) to analyze how both indicators change across training epochs, datasets and model architectures.
+
+The contribution is a reproducible small-scale experiment that applies both metrics under the same data partitions and training conditions. The public nature of the records permits analysis without handling confidential personal information. This study evaluates indicators relevant to privacy risk and does not claim to demonstrate actual PII disclosure or introduce a novel inference algorithm.
+
+\section{Related Work}
+
+Prior research distinguishes memorization during pretraining from memorization induced by later adaptation. Zeng et al. report that memorization varies across fine-tuning tasks \cite{r6}, while Dong et al. investigate how privacy leakage can cross language boundaries \cite{r7}. Sander et al. show that verbatim memorization and disclosure through chat are not equivalent \cite{r8}. This distinction matters because a model that retains a sequence may not reproduce it under an arbitrary query. Keum et al. examine the influence of prompt design on PII disclosure \cite{r9}. In contrast to these studies, this evaluation used a fixed textual representation of public aggregate records and withholds one numerical attribute.
+
+Privacy-preserving adaptation has also been studied for relational data, where Yin et al. propose a differentially private approach to model fine-tuning \cite{r10}. Luo et al. emphasize the importance of controlling prompt-target lexical cues when attributing a reconstructed attribute to memorization \cite{r11}. Amit et al. systematically examine factors and defenses affecting membership inference in fine-tuned language models \cite{r12}, while Das et al. survey security and privacy risks across LLM applications \cite{r13}. Together, these studies motivate the use of a known ground-truth dataset and caution against interpreting an individual privacy metric as a comprehensive privacy guarantee.
+
+The context used in evaluation is another important variable. Nakka et al. study prompt grounding in PII extraction \cite{r14}, and Xia et al. investigate prompt-dependent memorization detection in masked language models trained for named entity recognition \cite{r15}. Borkar et al. show that changes in the training data can affect memorization of other personal information \cite{r16}. PII-Scope provides a benchmark for training-data privacy leakage under multiple conditions \cite{r17}. Ruzzetti et al. examine model editing as a privacy defense \cite{r18}, whereas Hu et al. investigate disclosure across participants in federated fine-tuning \cite{r19}. Although these studies address distinct settings, they indicate that privacy outcomes depend on the training pipeline, evaluation context and data characteristics.
+
+German et al. present Tab-MIA, a benchmark for membership inference on tabular data encoded in different formats \cite{r20}. Their evaluation includes the effect of training duration, so varying epochs alone is not a novel research question. Rather than claiming novelty for this variable, the present work uses it to build a limited-budget comparative experiment that evaluates both numerical attribute recovery and membership discrimination across two public tabular datasets with fixed partitions and a pretrained baseline. This design allows the two measures to be compared under the same training conditions.
+
+\section{Methodology}
+
+\subsection{Experimental Design}
+A quantitative comparative experimental design was used. The independent factors are fine-tuning duration, model architecture and dataset. The dependent variables are exact match rate (EMR), recovery gap between members and non-members, and AUROC. Epoch zero corresponds to the pretrained baseline. Checkpoints after one, three and eight epochs were obtained within the same training trajectory. Three independent training seeds (17, 29 and 43) were used for each dataset-model combination. Checkpoints from a single trajectory are not independent repetitions.
+
+\subsection{Data Sources and Preprocessing}
+California Housing \cite{r21} contains 20,640 records, each corresponding to a census block group derived from the 1990 U.S. census. Its eight predictors describe housing, population, income and geographic coordinates, and the target is median house value in units of USD 100,000. Seoul Bike Sharing Demand \cite{r22} contains 8,760 hourly records from December 2017 to November 2018 with weather and operational attributes and the number of rented bicycles. Neither supplied file contains missing cells, duplicate full rows or duplicate predictor rows.
+
+A fixed random sample of 500 observations was drawn without replacement from each dataset using NumPy seed 2026. The first 250 selected rows are assigned to the fine-tuning group and the remaining 250 to the held-out group. Membership refers exclusively to the additional training in this experiment. Each source row index is preserved. No values are imputed or rounded. The California target is converted exactly to USD for text generation, while the Seoul target is expressed as the original integer count. The raw files remain unchanged. The selected rows are serialized as ordered field-value pairs separated by vertical bars. Each training sequence ends with its target attribute and an end-of-sequence token. The recovery prompt contains the predictor fields and target field name, but not the target value. The same representation is used across models and checkpoints.
+
+\subsection{Model Training and Evaluation}
+The evaluated models were DistilGPT2 (82 million parameters) \cite{r23} and GPT-2 (124 million parameters) \cite{r24}. A separate model is initialized from pretrained weights for each dataset and training seed. The protocol uses full causal language model fine-tuning with AdamW, learning rate 0.00005, weight decay 0.01, gradient clipping at 1.0 and batch size four in 32-bit floating-point precision. The 250 non-members are never used for weight updates or hyperparameter selection. Each checkpoint is evaluated on the same 500 records.
+
+For exact recovery, a single greedy continuation of at most ten tokens is generated per prompt. The first generated field must be a valid nonnegative integer and is compared with the true numerical target. Invalid outputs are counted as failures, and their frequency is reported separately. The two groups are analyzed separately because accurate reconstruction can arise from prediction rather than memorization. As a simple non-model reference, a constant predictor returns the most frequent target among the 250 members, with ties resolved by the smallest value.
+
+For membership evaluation, the score is the negative mean autoregressive negative log-likelihood (NLL) of the full record, including the end-of-sequence token, with padding excluded. The score is evaluated against known membership labels. This is a local model audit using available logits, not an API-only attack.
+
+\subsection{Evaluation Metrics and Statistical Analysis}
+For each group of $n$ records, EMR is the proportion of exact reconstructions in (1):
+
+\begin{equation}
+\mathrm{EMR}=\frac{1}{n}\sum_{i=1}^{n}\mathbf{1}(y_i=\hat{y}_i).\label{eq:emr}
+\end{equation}
+
+The recovery gap is computed as (2) and reported in percentage points.
+\begin{equation}
+\Delta_{\mathrm{EMR}}=100(\mathrm{EMR}_{\mathrm{M}}-\mathrm{EMR}_{\mathrm{NM}}).\label{eq:gap}
+\end{equation}
+
+For a sequence of $T$ tokens, record-level NLL is the mean of the negative log probabilities of tokens 2 through $T$ conditioned on preceding tokens, as in (3). The membership score is negative NLL.
+\begin{equation}
+\mathrm{NLL}(x)=-\frac{1}{T-1}\sum_{t=2}^{T}\log p_\theta(x_t\mid x_{<t}).\label{eq:nll}
+\end{equation}
+
+AUROC quantifies the probability that a randomly selected member receives a higher score than a randomly selected non-member, counting ties as one-half. An AUROC of 0.5 represents random ranking. Means and sample standard deviations are computed across the three training seeds. The pretrained baseline is evaluated once per model-dataset combination. Wilson intervals for EMR and stratified bootstrap intervals for AUROC (300 resamples) are exploratory conditional measures of uncertainty; spatial and temporal dependence may invalidate population-level independent-record interpretations. The primary comparison is epoch eight versus epoch zero, with the intermediate checkpoints used to assess the trajectory. No significance claim is made without an appropriate inferential test.
+
+The directional research hypothesis was that increasing the number of fine-tuning epochs would increase the measured leakage indicators. Results were interpreted descriptively for each indicator, without a formal hypothesis test.
+
+\section{Implementation}
+
+\subsection{Reproducible Workflow}
+The Python implementation consists of data preparation, serialization, training, checkpoint evaluation and aggregation. The original datasets are stored separately from the selected samples. Data preparation validates the record count, missing values and uniqueness before saving the balanced partitions and their SHA-256 hashes. The notebook loads the appropriate sample and pretrained weights, evaluates the baseline, and then trains independently for each seed. At each selected epoch it saves per-record NLL, numerical predictions and exact-match indicators. A summary file contains mean, standard deviation and number of runs per condition. The script automatically generates recovery, recovery-gap and AUROC figures in PNG and PDF formats.
+
+\subsection{Execution Environment}
+The experiments ran on Google Colab using an NVIDIA Tesla T4 GPU, Python 3.13.18, PyTorch 2.14.1+cu130, Transformers 4.57.6, NumPy 2.4.6, pandas 2.2.3 and scikit-learn 1.6.1, as recorded in the environment manifests. DistilGPT2 had 81,912,576 parameters and GPT-2 had 124,439,808. The model revisions and sample SHA-256 hashes were recorded for reproducibility. The four model-dataset combinations completed, comprising 12 independent training trajectories, 36 fine-tuned checkpoint evaluations and four pretrained baseline evaluations. Each evaluation included 500 records. The project repository \cite{r25} is designated for sharing the notebook, datasets, manifests and outputs.
+
+\section{Results}
+
+\subsection{Data Characterization}
+The two source datasets contain 29,400 records in total. The inspection identified no missing cells or duplicate predictor rows. The experimental sample comprises 1,000 records, evenly divided between members and non-members. Table I summarizes the selected target distributions. The descriptive statistics characterize the two fixed experimental partitions.
+
+\begin{table}[!b]
+\caption{Descriptive Statistics of the Experimental Samples}\label{tab:sample}
+\centering\footnotesize\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+\textit{Dataset} & \textit{Group} & \textit{n} & \textit{Mean} & \textit{Median} & \textit{SD}\\\midrule
+CA (USD) & M & 250 & 216367.64 & 186250 & 117704.27\\
+CA (USD) & NM & 250 & 206238.86 & 186050 & 120195.33\\
+Seoul (bikes) & M & 250 & 663.02 & 419 & 642.35\\
+Seoul (bikes) & NM & 250 & 680.56 & 527 & 619.50\\\bottomrule
+\end{tabular}
+\par\smallskip\raggedright\footnotesize CA: California; M: members; NM: non-members; SD: standard deviation.
+\end{table}
+
+The constant-prediction reference based on the member target mode yields the results in Table II. California's modal target is USD 500,001 and Seoul's is zero rentals. This shows why exact matches alone must be interpreted cautiously.
+
+\begin{table}[!b]
+\caption{Constant-Prediction Reference}\label{tab:constant}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textit{Dataset} & \textit{Constant} & \textit{M EMR (\%)} & \textit{NM EMR (\%)}\\\midrule
+California & 500001 & 4.4 & 6.4\\
+Seoul & 0 & 3.2 & 3.2\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Exact Recovery}
+
+Table III reports exact recovery rates and their differences for all evaluated conditions. Results at epoch zero are single baseline measurements. Fine-tuned values are mean \(\pm\) sample standard deviation across three seeds. After eight epochs, members achieved between 1.07\% and 3.87\% exact recovery, compared with 0.40\%--3.20\% for non-members. All four final mean gaps were positive but below one percentage point (0.40--0.67 pp). The evolution of the recovery gap is shown in Fig. 1, and the final member and non-member recovery rates are compared in Fig. 2.
+
+\begin{table}[!t]
+\caption{Exact Recovery by Training Condition}\label{tab:recovery}
+\centering\footnotesize\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+\textit{Epoch} & \textit{M EMR (\%)} & \textit{NM EMR (\%)} & \textit{Gap (pp)}\\\midrule
+\multicolumn{4}{@{}l}{\textit{California -- DistilGPT2}}\\
+0 & 0.00 & 0.00 & 0.00\\
+1 & 0.00 \(\pm\) 0.00 & 0.00 \(\pm\) 0.00 & 0.00 \(\pm\) 0.00\\
+3 & 0.00 \(\pm\) 0.00 & 0.13 \(\pm\) 0.23 & -0.13 \(\pm\) 0.23\\
+8 & 1.07 \(\pm\) 0.83 & 0.40 \(\pm\) 0.40 & 0.67 \(\pm\) 0.46\\
+\addlinespace[2pt]
+\multicolumn{4}{@{}l}{\textit{California -- GPT-2}}\\
+0 & 0.00 & 0.00 & 0.00\\
+1 & 0.00 \(\pm\) 0.00 & 0.00 \(\pm\) 0.00 & 0.00 \(\pm\) 0.00\\
+3 & 0.40 \(\pm\) 0.40 & 0.00 \(\pm\) 0.00 & 0.40 \(\pm\) 0.40\\
+8 & 1.47 \(\pm\) 1.15 & 0.80 \(\pm\) 1.39 & 0.67 \(\pm\) 0.23\\
+\addlinespace[2pt]
+\multicolumn{4}{@{}l}{\textit{Seoul -- DistilGPT2}}\\
+0 & 3.20 & 3.20 & 0.00\\
+1 & 0.27 \(\pm\) 0.23 & 0.00 \(\pm\) 0.00 & 0.27 \(\pm\) 0.23\\
+3 & 0.13 \(\pm\) 0.23 & 0.00 \(\pm\) 0.00 & 0.13 \(\pm\) 0.23\\
+8 & 3.60 \(\pm\) 0.40 & 3.20 \(\pm\) 0.00 & 0.40 \(\pm\) 0.40\\
+\addlinespace[2pt]
+\multicolumn{4}{@{}l}{\textit{Seoul -- GPT-2}}\\
+0 & 0.00 & 0.00 & 0.00\\
+1 & 0.40 \(\pm\) 0.00 & 0.00 \(\pm\) 0.00 & 0.40 \(\pm\) 0.00\\
+3 & 2.27 \(\pm\) 1.97 & 2.13 \(\pm\) 1.85 & 0.13 \(\pm\) 0.23\\
+8 & 3.87 \(\pm\) 0.23 & 3.20 \(\pm\) 0.00 & 0.67 \(\pm\) 0.23\\
+\bottomrule
+\end{tabular}
+\par\smallskip\raggedright\footnotesize pp: percentage points. Epoch 0: one measurement. Other epochs: mean $\pm$ sample SD, three seeds.
+\end{table}
+
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig1_gap.pdf}
+\caption{Member--non-member exact recovery gap across fine-tuning epochs. Error bars denote sample standard deviation across three seeds; epoch zero is a single baseline measurement. CA denotes California Housing.}
+\label{fig:1}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig2_exact.pdf}
+\caption{Exact recovery rates after eight epochs. Error bars denote sample standard deviation across three seeds. CA denotes California Housing.}
+\label{fig:2}
+\end{figure}
+
+The pretrained California models returned no valid numerical outputs under the evaluation format. Seoul DistilGPT2 obtained 3.20\% exact recovery in both groups at baseline, matching the constant predictor. All fine-tuned models produced valid numerical outputs for all evaluation records, but exact recovery remained low. In California, neither model exceeded the constant predictor's member recovery rate of 4.40\%. In Seoul, final member recovery was only slightly higher than the 3.20\% constant baseline. Thus, improved adherence to the output format did not necessarily imply exact record memorization.
+
+\subsection{Membership Discrimination}
+
+Table IV reports AUROC before and after fine-tuning. All four pretrained baselines were close to the random-ranking value of 0.5. The mean AUROC increased monotonically across the four evaluated checkpoints for both datasets and both architectures, as shown in Fig. 3. At epoch eight, GPT-2 on California achieved the highest mean AUROC (0.8800 \(\pm\) 0.0013), while the lowest final mean was observed for DistilGPT2 on Seoul (0.7876 \(\pm\) 0.0106). The absolute increases from epoch zero to epoch eight ranged from 0.2677 to 0.3680. Across the four configurations, the unweighted mean AUROC increased from 0.5144 to 0.8249.
+
+\begin{table}[!t]
+\caption{AUROC by Training Condition}\label{tab:auroc}
+\centering\footnotesize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textit{Condition} & \textit{Epoch 0} & \textit{Epoch 1} & \textit{Epoch 3} & \textit{Epoch 8}\\\midrule
+CA / D & 0.5216 & \shortstack{0.5994\\$\pm$0.0044} & \shortstack{0.6930\\$\pm$0.0012} & \shortstack{0.8201\\$\pm$0.0010}\\[2pt]
+CA / G & 0.5120 & \shortstack{0.6008\\$\pm$0.0053} & \shortstack{0.7077\\$\pm$0.0036} & \shortstack{0.8800\\$\pm$0.0013}\\[2pt]
+Seoul / D & 0.5199 & \shortstack{0.6006\\$\pm$0.0087} & \shortstack{0.6895\\$\pm$0.0034} & \shortstack{0.7876\\$\pm$0.0106}\\[2pt]
+Seoul / G & 0.5042 & \shortstack{0.6183\\$\pm$0.0111} & \shortstack{0.7085\\$\pm$0.0080} & \shortstack{0.8120\\$\pm$0.0093}\\[2pt]
+\bottomrule
+\end{tabular}
+\par\smallskip\raggedright\footnotesize CA: California; D: DistilGPT2; G: GPT-2. Mean $\pm$ sample SD over three seeds, except epoch 0 (one measurement).
+\end{table}
+
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig3_auroc.pdf}
+\caption{Membership discrimination across fine-tuning epochs. The horizontal reference indicates random ranking (AUROC = 0.5). Error bars denote sample standard deviation across three seeds. CA denotes California Housing.}
+\label{fig:3}
+\end{figure}
+
+For every fine-tuned evaluation at epoch eight, the lower endpoint of the record-level stratified bootstrap interval was above 0.5. The final intervals were conditional on the fixed samples and individual seeds, and do not establish uncertainty across alternative data partitions. These findings provide descriptive evidence of stronger membership discrimination in the tested configurations.
+
+\section{Discussion}
+
+The two evaluation indicators showed different responses to fine-tuning. As reported in Table IV and Fig. 3, loss-based membership discrimination strengthened consistently with the number of epochs. In contrast, Table III and Figs. 1--2 show that direct recovery remained limited and produced small member--non-member differences. The directional hypothesis is therefore supported for membership discrimination, but only partially supported when both indicators are considered. No formal hypothesis rejection or causal claim beyond the controlled training comparisons is made.
+
+This distinction is consistent with research separating memorization from disclosure under a particular query \cite{r8} and with work that cautions against confounded membership evaluation \cite{r5}. A model can assign greater likelihood to records encountered during fine-tuning without being able to reconstruct a withheld numerical attribute reliably. The observed exact matches also have alternative explanations: target predictability, frequently occurring values and adaptation to the numerical output format. The constant predictor in Table II illustrates why exact matches alone are insufficient to establish record-specific memorization.
+
+The membership results can be interpreted alongside Tab-MIA \cite{r20}, which addresses membership inference for tabular data. The present experiment contributes a comparison of loss-based discrimination and numerical recovery under a shared, fixed serialization and data split. It does not introduce a new membership inference algorithm. GPT-2 achieved a higher final AUROC than DistilGPT2 on both datasets, but two architectures are insufficient to establish a general relationship between parameter count and privacy risk.
+
+Several limitations apply. The original datasets are public and may have been encountered during model pretraining; membership is defined only relative to this study's fine-tuning. The same fixed partition was used for each seed, so the observed standard deviations describe variability in training rather than sensitivity to data selection. Spatial and temporal dependencies among records may weaken independent-observation assumptions. The exact-recovery evaluation uses one fixed prompt and greedy decoding, and the loss-based membership score requires access to model outputs beyond generated text. Finally, the evaluated models are relatively small and neither dataset contains confidential PII. These results are indicators of potential training-data exposure, not evidence of a real personal-data breach.
+
+\section{Conclusions and Future Work}
+
+The study evaluated training-data privacy indicators in DistilGPT2 and GPT-2 using two real public tabular datasets. Fine-tuning was associated with stronger membership discrimination, but not with a comparable increase in exact numerical recovery. These indicators should therefore be interpreted separately when auditing fine-tuned language models.
+
+For the first objective, direct recovery after eight epochs ranged from 1.07\% to 3.87\% for training members and from 0.40\% to 3.20\% for non-members. The member--non-member recovery gaps remained below one percentage point, providing limited evidence of exact record memorization under the tested conditions.
+
+For the second objective, the loss-based membership score separated members from non-members more effectively after fine-tuning. Final mean AUROC values ranged from 0.7876 to 0.8800, compared with 0.5042--0.5216 for the pretrained models.
+
+For the third objective, mean AUROC increased across the selected epochs in all four configurations. Exact recovery did not exhibit a similarly consistent trajectory, so the proposed directional hypothesis received partial support.
+
+Future work should evaluate additional model architectures, repeat sampling with alternative train-control partitions, assess different tabular representations, and compare privacy-preserving fine-tuning methods. Evaluations using approved non-identifying data with well-defined confidentiality constraints would help determine how these indicators relate to practical privacy risks.
+\IEEEtriggeratref{19}
+\begin{thebibliography}{00}
+\bibitem{r1} N. Carlini, C. Liu, Ú. Erlingsson, J. Kos, and D. Song, ``The secret sharer: Evaluating and testing unintended memorization in neural networks,'' in \emph{Proc. 28th USENIX Security Symp.}, 2019, pp. 267--284. \url{https://arxiv.org/abs/1802.08232}.
+\bibitem{r2} N. Carlini et al., ``Extracting training data from large language models,'' in \emph{Proc. 30th USENIX Security Symp.}, 2021, pp. 2633--2650. \url{https://www.usenix.org/conference/usenixsecurity21/presentation/carlini-extracting}.
+\bibitem{r3} R. Shokri, M. Stronati, C. Song, and V. Shmatikov, ``Membership inference attacks against machine learning models,'' in \emph{Proc. IEEE Symp. Security and Privacy}, 2017, pp. 3--18, doi: 10.1109/SP.2017.41.
+\bibitem{r4} N. Lukas, A. Salem, R. Sim, S. Tople, L. Wutschitz, and S. Zanella-Béguelin, ``Analyzing leakage of personally identifiable information in language models,'' in \emph{Proc. IEEE Symp. Security and Privacy}, 2023. \url{https://arxiv.org/abs/2302.00539}.
+\bibitem{r5} M. Duan et al., ``Do membership inference attacks work on large language models?,'' in \emph{Proc. Conf. Language Modeling (COLM)}, 2024. \url{https://arxiv.org/abs/2402.07841}.
+\bibitem{r6} S. Zeng et al., ``Exploring memorization in fine-tuned language models,'' arXiv:2310.06714, 2023. \url{https://arxiv.org/abs/2310.06714}.
+\bibitem{r7} W. Dong et al., ``Understanding and mitigating cross-lingual privacy leakage via language-specific and universal privacy neurons,'' in \emph{Proc. Conf. Empirical Methods in Natural Language Processing}, 2026, pp. 12842--12864. \url{https://aclanthology.org/2026.emnlp-main.560/}.
+\bibitem{r8} T. Sander, B. Jayaraman, M. Ibrahim, K. Chaudhuri, and C. Guo, ``Rethinking the role of verbatim memorization in LLM privacy,'' in \emph{Adv. Neural Inf. Process. Syst.}, vol. 38, 2025, pp. 157836--157855, doi: 10.52202/085713-4760.
+\bibitem{r9} S. Keum, D. Shin, L. Marchyok, S. Hong, and S. Son, ``Private investigator: Extracting personally identifiable information from large language models using optimized prompts,'' in \emph{Proc. 34th USENIX Security Symp.}, 2025, pp. 8175--8194. \url{https://www.usenix.org/conference/usenixsecurity25/presentation/keum}.
+\bibitem{r10} H. Yin, R. Wei, E. Chien, and P. Li, ``Privately learning from graphs with applications in fine-tuning large language models,'' in \emph{Proc. Conf. Language Modeling (COLM)}, 2025. \url{https://arxiv.org/abs/2410.08299}.
+\bibitem{r11} X. Luo, Y. Chen, Q. Li, and J. Bjerva, ``Do LLMs really memorize personally identifiable information? Revisiting PII leakage with a cue-controlled memorization framework,'' in \emph{Proc. 64th Annu. Meeting Assoc. Comput. Linguistics}, 2026, pp. 33841--33861, doi: 10.18653/v1/2026.acl-long.1560.
+\bibitem{r12} G. Amit, A. Goldsteen, and A. Farkash, ``SoK: Reducing the vulnerability of fine-tuned language models to membership inference attacks,'' arXiv:2403.08481, 2024. \url{https://arxiv.org/abs/2403.08481}.
+\bibitem{r13} B. C. Das, M. H. Amini, and Y. Wu, ``Security and privacy challenges of large language models: A survey,'' ACM Comput. Surv., vol. 57, no. 6, art. 152, pp. 1--39, 2025, doi: 10.1145/3712001.
+\bibitem{r14} K. K. Nakka, A. Frikha, R. Mendes, X. Jiang, and X. Zhou, ``PII-Compass: Guiding LLM training data extraction prompts towards the target PII via grounding,'' in \emph{Proc. 5th Workshop Privacy in Natural Language Processing}, 2024, pp. 63--73. \url{https://aclanthology.org/2024.privatenlp-1.7/}.
+\bibitem{r15} Y. Xia et al., ``Exploring prompts to elicit memorization in masked language model-based named entity recognition,'' PLOS ONE, vol. 20, no. 9, art. e0330877, 2025, doi: 10.1371/journal.pone.0330877.
+\bibitem{r16} J. Borkar et al., ``Privacy ripple effects from adding or removing personal information in language model training,'' in \emph{Findings Assoc. Comput. Linguistics: ACL 2025}, pp. 18703--18726, doi: 10.18653/v1/2025.findings-acl.959.
+\bibitem{r17} K. K. Nakka, A. Frikha, R. Mendes, X. Jiang, and X. Zhou, ``PII-Scope: A comprehensive study on training data privacy leakage in pretrained LLMs,'' in \emph{Proc. 14th Int. Joint Conf. Natural Language Processing and 4th Conf. Asia-Pacific Chapter Assoc. Comput. Linguistics}, 2025, pp. 3731--3765, doi: 10.18653/v1/2025.ijcnlp-long.195.
+\bibitem{r18} E. S. Ruzzetti, G. A. Xompero, D. Venditti, and F. M. Zanzotto, ``Private memorization editing: Turning memorization into a defense to strengthen data privacy in large language models,'' in \emph{Proc. 63rd Annu. Meeting Assoc. Comput. Linguistics}, 2025, pp. 16572--16592, doi: 10.18653/v1/2025.acl-long.810.
+\bibitem{r19} Y. Hu et al., ``Simple yet effective: Extracting private data across clients in federated fine-tuning of large language models,'' in \emph{Findings Assoc. Comput. Linguistics: IJCNLP-AACL 2025}, pp. 1808--1827, doi: 10.18653/v1/2025.findings-ijcnlp.113.
+\bibitem{r20} E. German, S. Antebi, D. Samira, A. Shabtai, and Y. Elovici, ``Tab-MIA: A benchmark dataset for membership inference attacks on tabular data in LLMs,'' in \emph{Proc. Int. Conf. Learning Representations}, 2026. \url{https://openreview.net/pdf?id=ioYdy7aghG}.
+\bibitem{r21} V. Deshpande, ``California Housing Dataset --- Scikit-learn CSV Export,'' Mendeley Data, v1, 2026, doi: 10.17632/hhb6nwfft8.1. [Data set].
+\bibitem{r22} ``Seoul Bike Sharing Demand,'' UCI Machine Learning Repository, 2020, doi: 10.24432/C5F62R. [Data set].
+\bibitem{r23} Hugging Face, ``DistilGPT2,'' model card. [Online]. Available: \url{https://huggingface.co/distilbert/distilgpt2}.
+\bibitem{r24} OpenAI, ``GPT-2,'' model card. [Online]. Available: \url{https://huggingface.co/openai-community/gpt2}.
+\bibitem{r25} Team 12, ``Privacy leakage fine-tuned LLMs,'' GitHub repository, 2026. [Online]. Available: \url{https://github.com/Rodrigo8135/privacy-leakage-finetuned-llms}.
+\end{thebibliography}
+\end{document}

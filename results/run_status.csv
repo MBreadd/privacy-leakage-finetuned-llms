@@ -1,0 +1,5 @@
+dataset,model,completed,path
+california,distilbert/distilgpt2,True,california/distilbert__distilgpt2
+california,openai-community/gpt2,True,california/openai-community__gpt2
+seoul,distilbert/distilgpt2,True,seoul/distilbert__distilgpt2
+seoul,openai-community/gpt2,True,seoul/openai-community__gpt2
