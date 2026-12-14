@@ -14,6 +14,7 @@ Los resultados corresponden a experimentos ejecutados en Google Colab. No se uti
 - [Notebook del experimento](Equipo12_Experimento_Drive.ipynb) — versión entregada para Colab, sin cambios, sin payload Base64 y con el código visible.
 - [Resumen de resultados](results/summary_all_completed.csv)
 - [Código fuente LaTeX](paper/latex/main.tex)
+- [Sitio web de la investigación](web/public/index.html) — landing page estática lista para desplegar en Vercel; consulte sus [instrucciones de despliegue](web/README.md).
 
 ## Integrantes
 
