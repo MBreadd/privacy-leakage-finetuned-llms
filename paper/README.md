@@ -1,8 +1,12 @@
 # Manuscrito IEEE
 
-- `G12_Paper_IEEE.pdf`: versión actual del artículo en formato IEEE Conference A4, seis páginas.
-- `latex/`: proyecto editable, con `main.tex` y las tres figuras vectoriales utilizadas en el PDF. Para editar en Overleaf, subir el contenido de `latex/` como proyecto y compilar `main.tex` con pdfLaTeX.
+- `G12_Paper_IEEE.pdf`: artículo en inglés, IEEE Conference A4, seis páginas.
+- `latex/`: proyecto editable. Para editar en Overleaf, subir el contenido de `latex/` y compilar `main.tex` con pdfLaTeX.
 
-**Antes de entregar o publicar la versión definitiva:** la referencia [25] del manuscrito actual todavía apunta al repositorio anterior. Una vez creado el nuevo repositorio, sustituir la URL en `latex/main.tex` y recompilar el PDF. También confirmar los departamentos, ORCID y afiliaciones de los autores y revisar los datos bibliográficos pendientes. No se han inventado estos campos ni modificado los resultados.
+## Revisión del 14 de diciembre de 2026
 
-El documento administrativo del Entregable 4 se mantiene separado del repositorio de investigación. Actualizar también allí el enlace de GitHub y la URL del PDF final.
+- Referencia [25] y enlace del repositorio actualizados a [MBreadd/privacy-leakage-finetuned-llms](https://github.com/MBreadd/privacy-leakage-finetuned-llms).
+- Metadatos bibliográficos cotejados con las páginas de las publicaciones, preprints y datasets. Se completaron o actualizaron [4], [6], [7], [20] y [22]. Se conserva la corrección de [10] correspondiente a Yin et al. y al enlace de arXiv del primer entregable.
+- Se conservan las 25 referencias y su orden de aparición, los resultados experimentales, las cuatro tablas y las tres figuras.
+
+Antes de la entrega, completar los departamentos y ORCID de los autores y confirmar sus afiliaciones. El documento administrativo del Entregable 4 se mantiene separado.

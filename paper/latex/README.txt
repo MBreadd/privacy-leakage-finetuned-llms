@@ -1,16 +1,16 @@
 EQUIPO 12 — PAPER IEEE
 
-El documento utiliza la clase oficial IEEEtran, modo conference, papel A4.
-En Overleaf, crear un proyecto con Upload Project y seleccionar este ZIP.
-Compilar main.tex con pdfLaTeX. Las tres figuras vectoriales están en figures/.
+Compilar main.tex con pdfLaTeX (IEEEtran, conference, papel A4).
+En Overleaf, crear un proyecto con Upload Project y seleccionar el ZIP.
+Las tres figuras vectoriales están en figures/.
+
+Revisión del 14 de diciembre de 2026:
+- Actualizada la URL de la referencia [25] a https://github.com/MBreadd/privacy-leakage-finetuned-llms.
+- Revisadas las 25 referencias bibliográficas y actualizado el metadato de las referencias [4], [6], [7], [20] y [22]. Se conserva la corrección de [10] (Yin et al.).
+- Sin cambios en los resultados, ecuaciones, tablas o figuras. No se volvió a entrenar.
 
 Antes de presentar:
-- Reemplazar [Department] y [pending] por los departamentos y ORCID reales de los cuatro autores.
-- Confirmar nombres y afiliaciones institucionales (especialmente UPC y UNI).
-- Verificar los metadatos de las referencias de la investigación. La referencia 10 corresponde a la corrección propuesta en el borrador anterior. No se hizo una nueva auditoría bibliográfica.
-- Confirmar el contenido y los permisos de lectura del repositorio GitHub.
-- Si el comité exige su archivo de plantilla personalizado, comparar con él. No se adjuntó dicho archivo en el chat; se usó IEEEtran A4 estándar.
-- Las etiquetas de las figuras usan Tinos, una fuente compatible métricamente con Times New Roman, porque Times New Roman no está disponible en este entorno.
-- Completar por separado el documento adjunto del entregable 4 y declarar el uso de IA generativa.
-
-Se conservaron los resultados del borrador y las figuras se regeneraron desde summary_verified.csv. No se volvió a entrenar el modelo.
+- Completar [Department] y [pending] con los datos reales de los autores; confirmar nombres y afiliaciones.
+- Si el comité exige un archivo de plantilla personalizado, comparar con este. Se utilizó IEEEtran A4 estándar.
+- Las figuras usan Tinos, fuente métricamente compatible con Times New Roman.
+- Confirmar el acceso de lectura de los evaluadores y completar por separado el documento administrativo del Entregable 4.
