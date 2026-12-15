@@ -7,21 +7,31 @@
 \renewcommand{\IEEEkeywordsname}{Keywords}
 \urlstyle{same}
 \graphicspath{{figures/}}
-\newcommand{\authorcell}[4]{\begin{minipage}[t]{0.323\textwidth}\centering
+\newcommand{\authorcell}[5]{\begin{minipage}[t]{0.323\textwidth}\centering
+\setlength{\baselineskip}{11bp}
 {\small #1}\\
-{\footnotesize\itshape [Department]}\\
 {\footnotesize\itshape #2}\\
+{\footnotesize\itshape #3}\\
 {\footnotesize Lima, Peru}\\
-{\scriptsize #3, ORCID: #4}
+{\scriptsize #4}\\
+{\scriptsize ORCID: #5}
 \end{minipage}}
 \begin{document}
 \title{An Empirical Study of Privacy Leakage in Fine-Tuned Large Language Models}
-% Confirm departments, institutional affiliations, and ORCID identifiers before submission.
 \author{\begin{tabular}{@{}c@{\hspace{0.008\textwidth}}c@{\hspace{0.008\textwidth}}c@{}}
-\authorcell{Luis Mario Saldaña Sánchez}{Universidad Nacional Mayor de San Marcos}{luis.saldanas@unmsm.edu.pe}{[pending]} &
-\authorcell{Rodrigo Ismael Quiroz Iparraguirre}{Universidad Nacional Mayor de San Marcos}{rodrigo.quiroz@unmsm.edu.pe}{[pending]} &
-\authorcell{Andre David Luis Peña}{Universidad Peruana de Ciencias Aplicadas}{U202623070@upc.edu.pe}{[pending]}\\[1.0ex]
-\multicolumn{3}{c}{\authorcell{Ghiis Kiara Soto Godoy}{Universidad Nacional de Ingeniería}{ghiis.soto.g@uni.pe}{[pending]}}
+\authorcell{Luis Mario Saldaña Sánchez}{Systems Engineering}
+  {Universidad Nacional Mayor de San Marcos}
+  {luis.saldanas@unmsm.edu.pe}{0009-0005-1231-8651} &
+\authorcell{Rodrigo Ismael Quiroz Iparraguirre}{Pure Physics}
+  {Universidad Nacional Mayor de San Marcos}
+  {rodrigo.quiroz@unmsm.edu.pe}{0009-0006-5313} &
+\authorcell{Andre David Luis Peña}{Computer Science}
+  {Universidad Peruana de Ciencias Aplicadas}
+  {U202623070@upc.edu.pe}{0009-0004-3163-0133}\\[1.0ex]
+\multicolumn{3}{c}{%
+  \authorcell{Ghiis Kiara Soto Godoy}{Mechatronics Engineering}
+    {Universidad Nacional de Ingeniería}
+    {ghiis.soto.g@uni.pe}{0009-0000-6009-5329}}
 \end{tabular}}
 \maketitle
 
